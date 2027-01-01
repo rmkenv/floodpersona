@@ -32,6 +32,23 @@ that reflect the underlying hydrology, land cover, and geology of each watershed
 
 ---
 
+## Dashboard
+
+`dashboard/` is a static site (D3, no framework, no API keys) with a gauge map, a
+per-gauge behavioral fingerprint, comparison plots and a sortable table.
+
+**Deploy:** import this repo in Vercel and accept the defaults. `vercel.json` sets the
+build, which copies `flood_memory_gauges.geojson` and `flood_memory_meta.json` from
+the repo root into the site.
+
+**Update the data:** re-run the pipeline, copy those two files from `./flood_memory`
+to the repo root, and push. Vercel redeploys on its own.
+
+**Run locally:** `python3 -m http.server` from the repo root, then open
+`http://localhost:8000/dashboard/`.
+
+---
+
 ## Features Engineered
 
 | Feature | Description |
