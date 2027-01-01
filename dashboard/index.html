@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood Memory Map</title>
+<meta name="description" content="USGS stream gauges grouped by how each watershed responds to rain.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' width='8' height='16' fill='%23006b78'/%3E%3Cpath d='M4 3h5M4 6h3M4 9h5M4 12h3' stroke='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Flood Memory Map</h1>
+  <p id="intro">Stream gauges grouped by how each watershed responds to rain, not by where it is or how big it is.</p>
+</header>
+
+<div id="error" role="alert" hidden></div>
+
+<main id="app" hidden>
+  <div class="filters">
+    <div id="legend" role="group" aria-label="Show or hide personalities"></div>
+    <div class="fields">
+      <label>State <select id="state"><option value="">All states</option></select></label>
+      <label>Find a gauge <input id="search" type="search" placeholder="Name or site number"></label>
+    </div>
+  </div>
+
+  <section class="top">
+    <div class="map-wrap">
+      <svg id="map" viewBox="-58 5 990 610" role="group" aria-label="Map of stream gauges by personality"></svg>
+      <p class="note" id="map-note"></p>
+    </div>
+    <aside id="gauge" aria-live="polite"></aside>
+  </section>
+
+  <section class="lower">
+    <div>
+      <div class="head">
+        <h2>Compare behavior</h2>
+        <label>View <select id="view"></select></label>
+      </div>
+      <svg id="scatter" role="group" aria-label="Scatter plot of gauge behavior"></svg>
+      <p class="note" id="view-note"></p>
+    </div>
+    <div>
+      <h2>Typical gauge in each personality</h2>
+      <div class="scroll"><table id="medians"></table></div>
+      <p class="note" id="run"></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <h2 id="table-title">Gauges</h2>
+      <button id="csv" type="button">Download CSV</button>
+    </div>
+    <div class="scroll tall"><table id="table"></table></div>
+  </section>
+</main>
+
+<div id="tip" hidden></div>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
