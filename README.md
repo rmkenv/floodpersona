@@ -49,6 +49,29 @@ to the repo root, and push. Vercel redeploys on its own.
 
 ---
 
+## National Run: Every Active Stream Gauge
+
+`flood_memory_national.py` runs the same nine features on every USGS freshwater
+stream gauge that currently reports discharge. It reads the nightly Parquet files
+from the USGS Water Data APIs. The original `flood_memory_colab.py` depends on
+`waterservices.usgs.gov`, which USGS shuts down on February 22, 2027.
+
+1. Get a free [USGS API key](https://api.waterdata.usgs.gov/signup/) and save it as a
+   repository secret named `USGS_API_KEY` (Settings, Secrets and variables, Actions).
+2. In the Actions tab, open **National run** and run it. The default is a 200-gauge test.
+3. When the test looks right, run it again with the limit set to `0`. The results land on
+   a `national-run-...` branch. Merge it to update the dashboard.
+
+What differs from the original script:
+
+- **Same dates for every gauge.** A two-year window ending about six months ago.
+- **Hourly flow.** Gauges report every 5 to 60 minutes, which skews flashiness and timing.
+- **Log scaling** before clustering, so a few huge rivers don't form their own clusters.
+- **Left out:** tidal streams, canals, ditches, dry channels, and gauges with readings for
+  less than 60% of the window.
+
+---
+
 ## Features Engineered
 
 | Feature | Description |

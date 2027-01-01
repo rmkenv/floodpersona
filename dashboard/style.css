@@ -78,10 +78,8 @@ section { background: var(--surface); padding: 20px; margin-bottom: 16px; }
 .lower { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
 .land { fill: var(--land); stroke: var(--line); stroke-width: 1; }
-.mark { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
-.mark.off { opacity: .1; pointer-events: none; }
-.mark.on { stroke: var(--ink); stroke-width: 2.5; }
-.mark:hover { stroke: var(--ink); stroke-width: 2; }
+.plot { position: relative; }
+.plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 #gauge { border-left: 1px solid var(--line); padding-left: 28px; }
 #gauge h2 { font-size: 22px; text-wrap: balance; }
@@ -91,12 +89,14 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .staff-row .val { font-weight: 700; font-variant-numeric: tabular-nums; }
 .staff-row svg { grid-column: 1 / -1; height: 20px; }
 .strip { stroke: var(--muted); opacity: .32; stroke-width: 1; }
+.density { fill: var(--muted); opacity: .45; }
 .base { stroke: var(--line); }
 
 .axis text { font: 400 12px Overpass, sans-serif; fill: var(--muted); }
 .axis path, .axis line { stroke: var(--line); }
 .axis-title { font-size: 13px; fill: var(--muted); }
 
+#more { margin-top: 12px; }
 .scroll { overflow: auto; margin-top: 10px; }
 .tall { max-height: 460px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
