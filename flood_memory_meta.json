@@ -1,16 +1,29 @@
 {
-  "generated_at": "2026-04-27T16:59:35.936537",
-  "n_gauges": 242,
-  "n_clusters": 4,
+  "generated_at": "2027-01-01T18:54:58+00:00",
+  "n_gauges": 8029,
+  "n_clusters": 3,
+  "window_start": "2024-07-01",
+  "window_end": "2026-07-01",
   "days_history": 730,
   "embedding": "UMAP",
-  "pca_components": 6,
-  "pca_variance_explained": 0.9573073547809751,
+  "pca_components": 5,
+  "pca_variance_explained": 0.9677840343293828,
+  "silhouette_by_k": {
+    "3": 0.27819098867945974,
+    "4": 0.23736539034402226,
+    "5": 0.22894969799478773
+  },
+  "n_candidates": 8678,
+  "skipped": {
+    "too many missing readings": 477,
+    "reverse flow (tidal)": 127,
+    "no discharge in window": 35,
+    "no flow": 10
+  },
   "cluster_names": {
     "0": "Stable Baseflow",
     "1": "Flashers",
-    "2": "Slow Risers",
-    "3": "Pulse Driven"
+    "2": "Slow Risers"
   },
   "feature_cols": [
     "flashiness_index",
