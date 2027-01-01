@@ -27,7 +27,7 @@
 
   <section class="top">
     <div class="map-wrap">
-      <svg id="map" viewBox="-58 5 990 610" role="group" aria-label="Map of stream gauges by personality"></svg>
+      <div class="plot"><svg id="map" viewBox="-58 5 1024 612" role="img" aria-label="Map of stream gauges by personality. The table below lists the same gauges."></svg><canvas aria-hidden="true"></canvas></div>
       <p class="note" id="map-note"></p>
     </div>
     <aside id="gauge" aria-live="polite"></aside>
@@ -39,7 +39,7 @@
         <h2>Compare behavior</h2>
         <label>View <select id="view"></select></label>
       </div>
-      <svg id="scatter" role="group" aria-label="Scatter plot of gauge behavior"></svg>
+      <div class="plot"><svg id="scatter" role="img" aria-label="Scatter plot of gauge behavior. The table below lists the same values."></svg><canvas aria-hidden="true"></canvas></div>
       <p class="note" id="view-note"></p>
     </div>
     <div>
@@ -55,6 +55,7 @@
       <button id="csv" type="button">Download CSV</button>
     </div>
     <div class="scroll tall"><table id="table"></table></div>
+    <button id="more" type="button" hidden></button>
   </section>
 </main>
 

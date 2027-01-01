@@ -1,0 +1,91 @@
+name: National run
+
+# Every active USGS stream gauge. Needs a free USGS API key saved as the
+# repository secret USGS_API_KEY: https://api.waterdata.usgs.gov/signup/
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of gauges to sample for a test. 0 runs all of them."
+        default: "200"
+      days:
+        description: "Days of discharge history"
+        default: "730"
+
+permissions:
+  contents: read
+
+concurrency: national-run
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-national.txt }
+      - run: pip install -r requirements-national.txt
+      - run: python flood_memory_national.py discover --limit "$LIMIT" --days "$DAYS"
+        env:
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
+          LIMIT: ${{ inputs.limit }}
+          DAYS: ${{ inputs.days }}
+      - uses: actions/upload-artifact@v4
+        with: { name: gauges, path: national_work/ }
+
+  features:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # Shards share one hourly request limit, so more at once isn't faster.
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-national.txt }
+      - run: pip install -r requirements-national.txt
+      - uses: actions/download-artifact@v4
+        with: { name: gauges, path: national_work }
+      - run: python flood_memory_national.py features --shard ${{ matrix.shard }} --shards 12
+        env:
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-${{ matrix.shard }}
+          path: national_work/features-*.csv
+          overwrite: true
+
+  cluster:
+    needs: features
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-national.txt }
+      - run: pip install -r requirements-national.txt
+      - uses: actions/download-artifact@v4
+        with: { path: national_work, merge-multiple: true }
+      - run: python flood_memory_national.py cluster
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: |
+            flood_memory_gauges.geojson
+            flood_memory_meta.json
+      # Full runs go to a branch for review. Merging it updates the dashboard.
+      - if: inputs.limit == '0'
+        run: |
+          branch="national-run-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add flood_memory_gauges.geojson flood_memory_meta.json
+          git commit -m "National run: all active USGS stream gauges"
+          git push --force origin "$branch"
+          echo "[Review and merge the results]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$GITHUB_REF_NAME...$branch)" >> "$GITHUB_STEP_SUMMARY"
