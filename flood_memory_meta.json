@@ -8,9 +8,9 @@
   "pca_variance_explained": 0.9573073547809751,
   "cluster_names": {
     "0": "Stable Baseflow",
-    "1": "Slow Risers",
-    "2": "Holders",
-    "3": "Stable Baseflow"
+    "1": "Flashers",
+    "2": "Slow Risers",
+    "3": "Pulse Driven"
   },
   "feature_cols": [
     "flashiness_index",
