@@ -12,6 +12,11 @@ download code), then:
 `fetch` can be stopped and restarted. To use other gauges, pass
 --sites FILE with one USGS site number per line.
 
+RESULT, January 2027
+On 133 USGS gauges the shared clock won and shuffled recession times did as well
+as the real ones, so the claim that a river's own recession time matters is
+dropped. memory_source_test.py follows up on what remains: why floods cluster.
+
 THE TEST
 Floods raise the chance of another flood for a while, and that effect fades
 over some number of days. Two clocks for the fading compete:
