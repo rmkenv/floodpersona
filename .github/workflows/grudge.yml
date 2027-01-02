@@ -1,0 +1,51 @@
+name: Grudge test
+
+# Does a river's own recession time matter to when it floods? See grudge_test.py.
+# Needs the repository secret USGS_API_KEY, like the national run.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of gauges to sample. 0 runs every gauge in flood_memory_gauges.geojson."
+        default: "0"
+  # Also runs when a pull request changes the test, so changes are checked on real data.
+  pull_request:
+    paths: [grudge_test.py, .github/workflows/grudge.yml]
+
+permissions:
+  contents: read
+
+concurrency: grudge-test
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-national.txt }
+      - run: pip install -r requirements-national.txt
+      - name: Check the method on made-up rivers
+        run: python grudge_test.py selftest
+      - name: Check the USGS download on five gauges
+        run: python grudge_test.py fetch --limit 5
+        env:
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
+      - name: Download daily flow
+        run: python grudge_test.py fetch --limit "$LIMIT"
+        env:
+          USGS_API_KEY: ${{ secrets.USGS_API_KEY }}
+          LIMIT: ${{ inputs.limit || '0' }}
+      - name: Run the test
+        run: |
+          set -o pipefail
+          python grudge_test.py analyze | tee result.txt
+          cat grudge_work/grudge_summary.json
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grudge-results
+          path: |
+            grudge_work/grudge_gauges.csv
+            grudge_work/grudge_summary.json
