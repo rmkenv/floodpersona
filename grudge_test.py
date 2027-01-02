@@ -113,6 +113,8 @@ def fetch(args):
             tally[result] = tally.get(result, 0) + 1
             if n % 25 == 0 or n == len(jobs):
                 print(f"  {n}/{len(jobs)} {tally}", flush=True)
+    if tally.get("failed") == len(jobs):
+        sys.exit("Every download failed.")
     if tally.get("failed"):
         print("Some gauges failed. Run fetch again to retry only those.")
 
