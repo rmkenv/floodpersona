@@ -1,0 +1,43 @@
+name: Flood memory source
+
+# Weather or river? Runs the analysis fixed in PLAN_flood_memory.md on the CAMELS data.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [memory_source_test.py, .github/workflows/memory.yml]
+
+permissions:
+  contents: read
+
+concurrency: memory-source
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      OPENBLAS_NUM_THREADS: 1
+      FILE: basin_timeseries_v1p2_metForcing_obsFlow.zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-national.txt }
+      - run: pip install -r requirements-national.txt
+      - name: Check the method on made-up rivers
+        run: python memory_source_test.py selftest
+      - uses: actions/cache@v4
+        id: camels
+        with: { path: camels, key: camels-v1p2 }
+      - name: Download CAMELS (3.4 GB)
+        if: steps.camels.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p camels
+          curl -fL --no-progress-meter --retry 5 -C - -o "camels/$FILE" "https://zenodo.org/records/15529996/files/$FILE?download=1"
+          echo "8e9a466710e8270b58f01d332a87184f  camels/$FILE" | md5sum -c
+      - name: Run the planned analysis
+        run: |
+          set -o pipefail
+          python memory_source_test.py analyze --zip "camels/$FILE" | tee result.txt
+          { echo '```'; cat result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: memory-source, path: memory_work/ }
